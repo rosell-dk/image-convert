@@ -89,6 +89,15 @@ class Ewww extends AbstractConverter
         if (!empty(getenv('IMAGECONVERT_EWWW_API_KEY'))) {
             return getenv('IMAGECONVERT_EWWW_API_KEY');
         }
+
+        // As image-convert is the follow up on webp-convert, detect settings for that
+        // library too
+        if (defined('WEBPCONVERT_EWWW_API_KEY')) {
+          return constant('WEBPCONVERT_EWWW_API_KEY');
+        }
+        if (!empty(getenv('WEBPCONVERT_EWWW_API_KEY'))) {
+            return getenv('WEBPCONVERT_EWWW_API_KEY');
+        }
         return false;
     }
 
@@ -210,7 +219,8 @@ class Ewww extends AbstractConverter
         // Messages has a http content type of ie 'text/html; charset=UTF-8
         // Images has application/octet-stream.
         // So verify that we got an image back.
-        if (curl_getinfo($ch, CURLINFO_CONTENT_TYPE) != 'application/octet-stream') {
+        $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+        if (($contentType != 'application/octet-stream') && ($contentType != 'image/webp')) {
             //echo curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
             curl_close($ch);
 
@@ -297,7 +307,8 @@ class Ewww extends AbstractConverter
         if (curl_errno($ch)) {
             return 'curl error' . curl_error($ch);
         }
-        if (curl_getinfo($ch, CURLINFO_CONTENT_TYPE) != 'application/octet-stream') {
+        $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+        if (($contentType != 'application/octet-stream') && ($contentType != 'image/webp')) {
             curl_close($ch);
 
             /* May return this: {"error":"invalid","t":"exceeded"} */
@@ -358,7 +369,7 @@ class Ewww extends AbstractConverter
         }
         $responseObj = json_decode($response);
         if (isset($responseObj->error)) {
-            if ($responseObj->error == 'invalid') {
+            if (($responseObj->error == 'invalid') || ($responseObj->error == 'bye invalid')) {
                 return 'invalid';
             } else {
                 throw new \Exception('Ewww returned unexpected error: ' . $response);

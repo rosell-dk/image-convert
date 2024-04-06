@@ -405,8 +405,8 @@ class Gd extends AbstractConverter
                     $success = imagegif($image);
                     break;
                 case 'avif':
-                    // quality is optional, and ranges from 0 (worst quality, smaller file) to 100 (best quality, larger file).
-                    // If -1 is provided, the default value 30 is used.
+                    // quality is optional, and ranges from 0 (worst quality, smaller file) to 100
+                    // (best quality, larger file). If -1 is provided, the default value 30 is used.
 
                     // https://php.watch/versions/8.1/gd-avif#imageavif
 
@@ -457,17 +457,18 @@ class Gd extends AbstractConverter
         $output = ob_get_clean();
         restore_error_handler();
 
-        if ($output == '') {
-            $this->destroyAndRemove($image);
-            throw new ConversionFailedException(
-                'Gd failed: imagewebp() returned empty string'
-            );
-        }
-
         // --------------------------------- (end of danger zone).
 
 
         if ($this->errorMessageWhileCreating != '') {
+            if (preg_match('/error/i', $this->errorMessageWhileCreating)) {
+                $this->destroyAndRemove($image);
+                throw new ConversionFailedException(
+                    'An error was produced during conversion',
+                    $this->errorMessageWhileCreating
+                );
+            }
+
             switch ($this->errorNumberWhileCreating) {
                 case E_WARNING:
                     $this->logLn('An warning was produced during conversion: ' . $this->errorMessageWhileCreating);
@@ -483,6 +484,14 @@ class Gd extends AbstractConverter
                     );
                     //break;
             }
+        }
+
+        if ($output == '') {
+            $this->destroyAndRemove($image);
+
+            throw new ConversionFailedException(
+                'Gd failed: image ' . $this->destinationType . '() returned empty string'
+            );
         }
 
         if ($addedZeroPadding) {
@@ -574,7 +583,6 @@ class Gd extends AbstractConverter
 
 
         if (($this->sourceType == 'png') && ($this->destinationType == 'webp')) {
-
             // Try to set alpha blending
             $this->trySettingAlphaBlending($image);
 
@@ -594,7 +602,6 @@ class Gd extends AbstractConverter
                     );
                 }
             }
-
         }
 
         // Try to convert it to webp

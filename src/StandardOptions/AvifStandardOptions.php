@@ -33,7 +33,8 @@ class AvifStandardOptions
 
             /*
             Options can be found here:
-            - Squoosh: https://github.com/GoogleChromeLabs/squoosh/blob/dev/libsquoosh/src/codecs.ts (search for "avif:")
+            - Squoosh:
+            -    https://github.com/GoogleChromeLabs/squoosh/blob/dev/libsquoosh/src/codecs.ts (search for "avif:")
             - Vips: https://www.libvips.org/API/current/VipsForeignSave.html#vips-heifsave
             - cavif: https://github.com/kornelski/cavif-rs
             - avifenc:  type "avifenc", or see here: https://web.dev/compress-images-avif/
@@ -44,7 +45,8 @@ class AvifStandardOptions
             /*
             "quality" or "cq-level" ?
             - Squoosh uses "cqLevel" (0-63), and allows separate alpha quality (cqAlphaLevel)
-            - vips uses "Q"  (1-100) and has "lossless" option for lossless. Q:30 for avif is supposedly similar to Q:75 for jpeg
+            - vips uses "Q" (1-100)
+                 and has "lossless" option for lossless. Q:30 for avif is supposedly similar to Q:75 for jpeg
             - imagemagick uses "-quality" (0-100). Setting it to -1 results in lossless
                     https://stackoverflow.com/questions/55457916/how-to-use-format-specific-options-in-imagemagick
             - cavif uses "quality" (1-100, default: 80)

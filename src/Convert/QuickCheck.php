@@ -62,7 +62,11 @@ class QuickCheck
 
         switch ($converterId) {
             case 'ffmpeg':
-                ExecWithFallback::exec(self::getBinaryPath('FFMPEG', 'ffmpeg') . ' -version 2>&1', $output, $returnCode);
+                ExecWithFallback::exec(
+                    self::getBinaryPath('FFMPEG', 'ffmpeg') . ' -version 2>&1',
+                    $output,
+                    $returnCode
+                );
                 if ($returnCode != 0) {
                     return 'not installed';
                 }
@@ -73,13 +77,21 @@ class QuickCheck
                 }
                 break;
             case 'imagemagick':
-                ExecWithFallback::exec(self::getBinaryPath('IMAGEMAGICK', 'convert') . ' -version 2>&1', $output, $returnCode);
+                ExecWithFallback::exec(
+                    self::getBinaryPath('IMAGEMAGICK', 'convert') . ' -version 2>&1',
+                    $output,
+                    $returnCode
+                );
                 if ($returnCode != 0) {
                     return 'not installed';
                 }
                 break;
             case 'graphicsmagick':
-                ExecWithFallback::exec(self::getBinaryPath('GRAPHICSMAGICK', 'gm') . ' -version 2>&1', $output, $returnCode);
+                ExecWithFallback::exec(
+                    self::getBinaryPath('GRAPHICSMAGICK', 'gm') . ' -version 2>&1',
+                    $output,
+                    $returnCode
+                );
                 if ($returnCode != 0) {
                     return 'not installed';
                 }
@@ -91,5 +103,4 @@ class QuickCheck
                 break;
         }
     }
-
 }

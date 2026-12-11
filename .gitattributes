@@ -9,3 +9,4 @@
 /phpdox.xml                     export-ignore
 /phpstan.neon                   export-ignore
 /phpunit.xml.dist               export-ignore
+/AGENT.md                       export-ignore

@@ -23,7 +23,7 @@
     "cs-dry": "php-cs-fixer fix --dry-run --diff",
     "phpcs": "phpcs --standard=phpcs-ruleset.xml",
     "phpcs-all": "phpcs --standard=phpcs-ruleset.xml src",
-    "phpcbf": "phpcbf --standard=PSR2",
+    "phpcbf": "phpcbf --standard=phpcs-ruleset.xml",
     "phpstan": "vendor/bin/phpstan analyse src --level=4",
     "phpstan-global-old": "~/.composer/vendor/bin/phpstan analyse src --level=4",
     "phpstan-global": "~/.config/composer/vendor/bin/phpstan analyse src --level=4"

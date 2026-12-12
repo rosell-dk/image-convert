@@ -93,7 +93,7 @@ class Ewww extends AbstractConverter
         // As image-convert is the follow up on webp-convert, detect settings for that
         // library too
         if (defined('WEBPCONVERT_EWWW_API_KEY')) {
-          return constant('WEBPCONVERT_EWWW_API_KEY');
+            return constant('WEBPCONVERT_EWWW_API_KEY');
         }
         if (!empty(getenv('WEBPCONVERT_EWWW_API_KEY'))) {
             return getenv('WEBPCONVERT_EWWW_API_KEY');

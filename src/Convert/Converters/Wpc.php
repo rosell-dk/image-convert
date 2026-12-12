@@ -163,7 +163,7 @@ class Wpc extends AbstractConverter
                   'component' => 'checkbox',
                   'advanced' => true,
               ]
-           ]],
+            ]],
         ]);
 
         /*return [
@@ -544,8 +544,7 @@ class Wpc extends AbstractConverter
         }
 
         $parts = parse_url($this->getApiUrl());
-        if (
-            !isset($parts['scheme']) ||
+        if (!isset($parts['scheme']) ||
             !in_array(strtolower($parts['scheme']), ['http', 'https'], true)
         ) {
             throw new ConverterNotOperationalException(

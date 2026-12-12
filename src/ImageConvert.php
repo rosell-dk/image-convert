@@ -38,7 +38,7 @@ class ImageConvert
      * @throws  \ImageConvert\Convert\Exceptions\ConversionFailedException   in case conversion fails
      * @return  void
      */
-    public static function convert(string $source, $destination, $options = [], $logger = null)
+    public static function convert($source, $destination, $options = [], $logger = null)
     {
         if (isset($options['converter'])) {
             $converter = $options['converter'];

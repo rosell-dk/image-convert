@@ -98,11 +98,15 @@ There are currently no GitHub Actions workflows in this repository.
 
 ## Working on issues
 
-Work is issue-driven. If there is no GitHub issue for the bug or feature you are working on,
-create one first. That gives people a place to comment and makes the change easy to link from
-release notes. Do not create a duplicate issue here when one already exists in
-`../webp-convert` for the same problem (for example an inherited bug being ported); link the
-webp-convert issue instead.
+Work is issue-driven for changes that matter to users and belong in a release message; minor
+internal changes do not need an issue. If there is no GitHub issue for such a change, create
+one first — it gives people a place to comment and makes the change easy to link from release
+notes.
+
+While image-convert is pre-production, do not create a duplicate issue here when one already
+exists in `../webp-convert` for the same problem (for example an inherited bug being ported);
+link the webp-convert issue instead. Once image-convert is production-ready, every
+user-relevant change should have its own issue here as well.
 
 Work through an issue one step at a time:
 

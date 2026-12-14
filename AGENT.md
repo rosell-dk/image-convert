@@ -96,6 +96,43 @@ composer validate --no-check-all --strict
 globally installed PHPStan. On a normal Composer checkout, prefer the local commands above.
 There are currently no GitHub Actions workflows in this repository.
 
+## Working on issues
+
+Work is issue-driven. If there is no GitHub issue for the bug or feature you are working on,
+create one first. That gives people a place to comment and makes the change easy to link from
+release notes.
+
+Work through an issue one step at a time:
+
+1. **Analyse first.** Read the issue and any linked issues. Locate the failing code, check
+   when it was introduced (`git log` / `git blame`), and reproduce the problem where
+   possible. Determine the blast radius and whether the same bug exists in `../webp-convert`.
+2. **Comment the findings on the issue.** Post a concise analysis covering the root cause,
+   relevant files and lines, verification performed, user-facing impact, and proposed fix
+   direction.
+3. **Add a regression test first if appropriate.** Run it and confirm it fails for the right
+   reason before changing the code. If the bug cannot be reproduced on the test runtime, add
+   a source-level guard instead.
+4. **Fix the code.** Make the smallest change that addresses the root cause, preserve
+   existing behaviour, keep `src/` PHP 5.6-compatible, and follow the surrounding style.
+5. **Verify.** Run the focused test file plus `composer phpcs-all`. Run the full suite when
+   the change is broader, remembering that converter integration tests depend on installed
+   extensions and binaries.
+6. **Stage, do not commit.** Stage only the relevant files and propose a compact commit
+   message. Do not create the commit unless explicitly asked.
+7. **Mirror when needed.** If the affected code is shared with `../webp-convert`, apply the
+   corresponding fix there as a separate change.
+
+Commit messages are deliberately compact: a short imperative subject, a brief body only when
+it adds context, and an issue reference, for example `Closes #123` (or a cross-repository
+reference such as `rosell-dk/webp-convert#351` when porting a fix).
+
+```bash
+# Create an issue when none exists, and comment findings on it (requires auth)
+gh issue create --repo rosell-dk/image-convert --title "..." --body-file <file>
+gh issue comment <number> --repo rosell-dk/image-convert --body-file <file>
+```
+
 ## Architecture
 
 ### Main flow

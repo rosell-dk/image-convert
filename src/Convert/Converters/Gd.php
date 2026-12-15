@@ -301,6 +301,10 @@ class Gd extends AbstractConverter
             // The load was successful, but a warning was produced along the way.
             // We do not discard the warning, but tell about it.
             $this->logLn('A warning was produced while loading the image: ' . $this->errorMessageWhileLoading);
+
+            // The iTXt warning is however known to be harmless, so we tell that too
+            // (ported from webp-convert: https://github.com/rosell-dk/webp-convert/issues/344).
+            $this->explainItxtWarningIfAny($this->errorMessageWhileLoading);
         }
 
         return $image;

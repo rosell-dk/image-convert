@@ -239,9 +239,9 @@ class Gd extends AbstractConverter
      */
     private function createImageResource()
     {
-        // The imagecreatefrom* functions emits warnings when the file cannot be read or decoded
-        // (an empty file ie results in "gd-jpeg: JPEG library reports unrecoverable error:
-        // Empty input file"). We install a temporary error handler in order to catch these.
+        // The imagecreatefrom* functions emit warnings when the file cannot be read or decoded
+        // (the exact wording varies between GD/libjpeg builds). We install a temporary error
+        // handler in order to catch these.
         // It serves two purposes:
         // - It provides the reason for a failed load, which we include in the exception message
         // - It prevents the warnings from escaping unhandled. Beware that some frameworks
@@ -397,6 +397,30 @@ class Gd extends AbstractConverter
     }
 
     /**
+     * Get error messages (short and detailed) for an image exceeding the WebP dimensions.
+     *
+     * Used both when diagnosing a failed imagewebp() call and when rejecting an image
+     * before calling imagewebp(). The latter is needed on PHP/GD builds where a failed
+     * encoding raises an uncatchable E_ERROR (#369).
+     *
+     * @param int $width
+     * @param int $height
+     * @return array Array with two items: short message and detailed message
+     */
+    private function getErrorMessagesForOversizedImage($width, $height)
+    {
+        $limit = self::WEBP_MAX_DIMENSION . ' x ' . self::WEBP_MAX_DIMENSION . ' pixels';
+        return [
+            'The image dimensions exceed what the WebP format supports ' .
+            '(' . $limit . '). The image cannot be converted to webp without being resized.',
+
+            'The image is ' . $width . ' x ' . $height . ' pixels, which exceeds ' .
+            'the maximum dimensions supported by the WebP format (' . $limit . '). The image cannot ' .
+            'be converted to webp without being resized.'
+        ];
+    }
+
+    /**
      * Get error messages (short and detailed) for a failed encoding to webp.
      *
      * A failed encoding is most often caused by the image exceeding the maximum dimensions
@@ -427,13 +451,10 @@ class Gd extends AbstractConverter
 
         if (($width > self::WEBP_MAX_DIMENSION) || ($height > self::WEBP_MAX_DIMENSION)) {
             // The dimensions explain the failure
+            list($shortMsg, $detailedMsg) = $this->getErrorMessagesForOversizedImage($width, $height);
             return [
-                'imagewebp() failed: The image dimensions exceed what the WebP format supports ' .
-                '(' . $limit . '). The image cannot be converted to webp without being resized.',
-
-                'imagewebp() failed: The image is ' . $width . ' x ' . $height . ' pixels, which exceeds ' .
-                'the maximum dimensions supported by the WebP format (' . $limit . '). The image cannot ' .
-                'be converted to webp without being resized.' . $gdReportedSuffix
+                'imagewebp() failed: ' . $shortMsg,
+                'imagewebp() failed: ' . $detailedMsg . $gdReportedSuffix
             ];
         } else {
             // The dimensions do not explain the failure. We do not know the exact cause,
@@ -473,7 +494,6 @@ class Gd extends AbstractConverter
      */
     protected function tryConverting($image)
     {
-
         // Danger zone!
         //    Using output buffering to generate image.
         //    In this zone, Do NOT do anything that might produce unwanted output
@@ -673,6 +693,18 @@ class Gd extends AbstractConverter
 
         // Create image resource
         $image = $this->createImageResource();
+
+        // Reject images that WebP cannot represent before calling imagewebp().
+        // On some PHP/GD builds, failed encoding raises an uncatchable E_ERROR (#369).
+        // The two imagesx()/imagesy() calls are O(1) field reads, so this is free on the happy path.
+        if ($this->destinationType == 'webp') {
+            $width = imagesx($image);
+            $height = imagesy($image);
+            if (($width > self::WEBP_MAX_DIMENSION) || ($height > self::WEBP_MAX_DIMENSION)) {
+                list($shortMsg, $detailedMsg) = $this->getErrorMessagesForOversizedImage($width, $height);
+                throw new ConversionFailedException($shortMsg, $detailedMsg);
+            }
+        }
 
         // Try to convert color palette if it is not true color
         $isItTrueColorNow = $this->tryToMakeTrueColorIfNot($image);

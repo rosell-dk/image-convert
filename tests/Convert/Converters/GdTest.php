@@ -458,8 +458,13 @@ class GdTest extends CompatibleTestCase
                 );
 
                 // The detailed message must quote what Gd reported, so that the user gets to
-                // know *why* the load failed
-                $this->assertMatchesRegularExpression2('/Empty input file/', $e->getDetailedMessage());
+                // know *why* the load failed. The exact warning text varies between GD/libjpeg
+                // builds, so do not depend on a particular phrase
+                $this->assertMatchesRegularExpression2(
+                    '/source file could not be loaded as an image/',
+                    $e->getDetailedMessage()
+                );
+                $this->assertMatchesRegularExpression2('/Gd reported: "[^"]+"/', $e->getDetailedMessage());
             } finally {
                 restore_error_handler();
             }
@@ -472,8 +477,8 @@ class GdTest extends CompatibleTestCase
     // the whole conversion machinery: No warning must escape the conversion - it must
     // end in our own ConversionFailedException (beware that some frameworks - ie
     // Magento - turns PHP warnings into exceptions, which made the conversion abort
-    // with a raw and puzzling exception) - and the reason that Gd reported ("Empty
-    // input file") must make it to the conversion log
+    // with a raw and puzzling exception) - and the reason that Gd reported (the wording
+    // varies between GD/libjpeg builds) must make it to the conversion log
     // (ported from webp-convert: https://github.com/rosell-dk/webp-convert/issues/343)
     public function testConvertOnEmptySource()
     {
@@ -523,7 +528,7 @@ class GdTest extends CompatibleTestCase
             );
 
             // The reason that Gd reported must have made it to the conversion log
-            $this->assertMatchesRegularExpression2('/Empty input file/', $logger->getText("\n"));
+            $this->assertMatchesRegularExpression2('/Gd reported: "[^"]+"/', $logger->getText("\n"));
         } finally {
             unlink($source);
         }
@@ -629,45 +634,60 @@ class GdTest extends CompatibleTestCase
 
 
 
-    // Test that an encoding failure is properly diagnosed, when the image exceeds the
-    // maximum dimensions supported by the WebP format
+    // Test that an image exceeding the maximum dimensions supported by the WebP format
+    // is rejected before imagewebp() is called
     // (ported from webp-convert: https://github.com/rosell-dk/webp-convert/issues/342)
     public function testConvertFailureOversizedImage()
     {
         $gdExposer = $this->createGdExposer('test.png');
         self::resetPretending();
 
-        // The next requires imagewebp...
-        if (!function_exists('imagewebp')) {
+        // The next requires Gd with WebP support...
+        if (!function_exists('imagecreatetruecolor') || !function_exists('imagepng') ||
+            !function_exists('imagewebp')) {
             return;
         }
         if (!$gdExposer->isOperating()) {
             return;
         }
 
-        // Create an image whose width exceeds the maximum dimensions supported by the
-        // WebP format (16383 x 16383 pixels). The encoding of it must fail
-        $image = imagecreatetruecolor(16384, 10);
+        // Create a source image whose width exceeds the WebP format limit
+        $source = sys_get_temp_dir() . '/imageconvert-oversized-' . uniqid('', true) . '.png';
+        $destination = $source . '.webp';
+        $image = imagecreatetruecolor(Gd::WEBP_MAX_DIMENSION + 1, 10);
+        imagepng($image, $source);
+        imagedestroy($image);
 
-        $gotExpectedException = false;
         try {
-            $gdExposer->tryConverting($image);
-        } catch (ConversionFailedException $e) {
-            $gotExpectedException = true;
+            $oversizedGdExposer = new GdExposer(new Gd($source, $destination));
 
-            // The error message must tell that the dimensions exceeds what the WebP
-            // format supports - and what the actual dimensions are
-            $this->assertMatchesRegularExpression2('/16384 x 10 pixels/', $e->getDetailedMessage());
-            $this->assertMatchesRegularExpression2('/16383 x 16383 pixels/', $e->getDetailedMessage());
+            $gotExpectedException = false;
+            try {
+                $oversizedGdExposer->doActualConvert();
+            } catch (ConversionFailedException $e) {
+                $gotExpectedException = true;
 
-            // The error message captured during the call ("gd-webp encoding failed")
-            // must not be swallowed
-            $this->assertMatchesRegularExpression2('/gd-webp encoding failed/', $e->getDetailedMessage());
+                // The error message must tell that the dimensions exceeds what the WebP
+                // format supports - and what the actual dimensions are
+                $this->assertMatchesRegularExpression2('/16384 x 10 pixels/', $e->getDetailedMessage());
+                $this->assertMatchesRegularExpression2('/16383 x 16383 pixels/', $e->getDetailedMessage());
+
+                // The pre-check in doActualConvert() must reject the image before calling
+                // imagewebp(). On old GD builds, that call would raise an uncatchable E_ERROR (#369)
+                $this->assertDoesNotMatchRegularExpression2('/gd-webp encoding failed/', $e->getDetailedMessage());
+            }
+            $this->assertTrue(
+                $gotExpectedException,
+                'did not get expected exception when converting an image exceeding webp max dimensions'
+            );
+        } finally {
+            if (file_exists($destination)) {
+                unlink($destination);
+            }
+            if (file_exists($source)) {
+                unlink($source);
+            }
         }
-        $this->assertTrue(
-            $gotExpectedException,
-            'did not get expected exception when converting an image exceeding webp max dimensions'
-        );
     }
 
     // Test that the error messages for a failed encoding states correctly whether the

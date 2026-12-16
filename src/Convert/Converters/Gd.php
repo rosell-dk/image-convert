@@ -3,6 +3,7 @@
 namespace ImageConvert\Convert\Converters;
 
 use ImageConvert\Convert\Converters\AbstractConverter;
+use ImageConvert\Convert\Converters\ConverterTraits\EncodingAutoTrait;
 use ImageConvert\Convert\Exceptions\ConversionFailed\ConverterNotOperational\SystemRequirementsNotMetException;
 use ImageConvert\Convert\Exceptions\ConversionFailed\InvalidInputException;
 use ImageConvert\Convert\Exceptions\ConversionFailedException;
@@ -16,6 +17,8 @@ use ImageConvert\Convert\Exceptions\ConversionFailedException;
  */
 class Gd extends AbstractConverter
 {
+    use EncodingAutoTrait;
+
     /**
      * The maximum width and height (in pixels) supported by the WebP format.
      *
@@ -27,7 +30,7 @@ class Gd extends AbstractConverter
 
     public function supportsLossless()
     {
-        return false;
+        return function_exists('imagewebp') && defined('IMG_WEBP_LOSSLESS');
     }
 
     protected function getUnsupportedDefaultOptions()
@@ -35,7 +38,6 @@ class Gd extends AbstractConverter
         return [
             'alpha-quality',
             'auto-filter',
-            'encoding',
             'low-memory',
             'metadata',
             'method',
@@ -543,6 +545,10 @@ class Gd extends AbstractConverter
                 case 'webp':
                     // Beware: This call can throw FATAL on windows (cannot be catched)
                     // This for example happens on palette images
+                    $options = $this->getOptions();
+                    if (($options['encoding'] == 'lossless') && defined('IMG_WEBP_LOSSLESS')) {
+                        $q = IMG_WEBP_LOSSLESS;
+                    }
                     $success = imagewebp($image, null, $q);
                     break;
             }

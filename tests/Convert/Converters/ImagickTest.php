@@ -36,11 +36,15 @@ class ImagickTest extends TestCase
     public function testConvertPng2Jpg()
     {
         $source = self::getImagePath('test.png');
-        $destination = self::getImagePath('test.png.jpg');
+        $destination = ConverterTestHelper::getTempDestination('jpg');
 
         $bufferLogger = new BufferLogger();
-        Imagick::convert($source, $destination, [], $bufferLogger);
-        $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Imagick::convert($source, $destination, [], $bufferLogger);
+            $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
 
         //echo $bufferLogger->getText("\n");
     }
@@ -48,33 +52,45 @@ class ImagickTest extends TestCase
     public function testConvertJpg2PNG()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.png');
+        $destination = ConverterTestHelper::getTempDestination('png');
 
         $bufferLogger = new BufferLogger();
-        Imagick::convert($source, $destination, [], $bufferLogger);
-        $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Imagick::convert($source, $destination, [], $bufferLogger);
+            $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 
     public function testConvertJpg2Avif()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.avif');
+        $destination = ConverterTestHelper::getTempDestination('avif');
 
         $bufferLogger = new BufferLogger();
-        Imagick::convert($source, $destination, [], $bufferLogger);
-        $this->assertEquals('image/avif', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Imagick::convert($source, $destination, [], $bufferLogger);
+            $this->assertEquals('image/avif', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 
     public function testConvertAvif2Jpeg()
     {
         $source = self::getImagePath('avif-test.avif');
-        $destination = self::getImagePath('test.png.jpg');
+        $destination = ConverterTestHelper::getTempDestination('jpg');
 
         $bufferLogger = new BufferLogger();
-        Imagick::convert($source, $destination, [], $bufferLogger);
-        $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Imagick::convert($source, $destination, [], $bufferLogger);
+            $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 

@@ -34,49 +34,57 @@ class VipsTest extends TestCase
     public function testConvertJpg2PNG()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.png');
+        $destination = ConverterTestHelper::getTempDestination('png');
 
         $bufferLogger = new BufferLogger();
-        Vips::convert($source, $destination, [
-                'compression' => 1,
-                'interlace' => true,
-                'dither' => 1,
-            ],
-            $bufferLogger
-        );
-        $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Vips::convert($source, $destination, [
+                    'compression' => 1,
+                    'interlace' => true,
+                    'dither' => 1,
+                ],
+                $bufferLogger
+            );
+            $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 
     public function testConvertJpg2Webp()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.webp');
+        $destination = ConverterTestHelper::getTempDestination('webp');
 
         $bufferLogger = new BufferLogger();
-        Vips::convert($source, $destination, [
-                'quality' => 80,
-                'near-lossless' => 77,
-                'method' => 2,
-                'encoding' => 'lossless'
-            ],
-            $bufferLogger
-        );
-        $this->assertEquals('image/webp', ImageMimeTypeGuesser::detect($destination));
-        $log = $bufferLogger->getText("\n");
-        //echo $log;
-        $this->assertTrue(strpos($log, '[reduction_effort] => 2') > 0);
-        $this->assertTrue(strpos($log, '[near_lossless] => 1') > 0, 'near_lossless was expected to be true');
-        $this->assertTrue(strpos($log, '[Q] => 77') > 0, 'Q was expected to be 75 (the value of near-lossless)');
+        try {
+            Vips::convert($source, $destination, [
+                    'quality' => 80,
+                    'near-lossless' => 77,
+                    'method' => 2,
+                    'encoding' => 'lossless'
+                ],
+                $bufferLogger
+            );
+            $this->assertEquals('image/webp', ImageMimeTypeGuesser::detect($destination));
+            $log = $bufferLogger->getText("\n");
+            //echo $log;
+            $this->assertTrue(strpos($log, '[reduction_effort] => 2') > 0);
+            $this->assertTrue(strpos($log, '[near_lossless] => 1') > 0, 'near_lossless was expected to be true');
+            $this->assertTrue(strpos($log, '[Q] => 77') > 0, 'Q was expected to be 75 (the value of near-lossless)');
 
-        Vips::convert($source, $destination, [
-                'quality' => 80,
-                'method' => 5,
-                'encoding' => 'lossy'
-            ],
-            $bufferLogger
-        );
-        echo 'file size, webp (q:80):' . filesize($destination) . "\n";
+            Vips::convert($source, $destination, [
+                    'quality' => 80,
+                    'method' => 5,
+                    'encoding' => 'lossy'
+                ],
+                $bufferLogger
+            );
+            echo 'file size, webp (q:80):' . filesize($destination) . "\n";
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
     }
 
     /*public function testConvertJpg2GIF()
@@ -94,49 +102,57 @@ class VipsTest extends TestCase
     public function testConvertJpg2Avif()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.avif');
+        $destination = ConverterTestHelper::getTempDestination('avif');
 
         $bufferLogger = new BufferLogger();
-        Vips::convert($source, $destination, [
-            'quality' => 40
-        ], $bufferLogger);
-        $this->assertEquals('image/avif', ImageMimeTypeGuesser::detect($destination));
-        echo $bufferLogger->getText("\n");
-        $fileSizeQ40 = filesize($destination);
-        echo 'file size (q:40):' . filesize($destination) . "\n";
+        try {
+            Vips::convert($source, $destination, [
+                'quality' => 40
+            ], $bufferLogger);
+            $this->assertEquals('image/avif', ImageMimeTypeGuesser::detect($destination));
+            echo $bufferLogger->getText("\n");
+            $fileSizeQ40 = filesize($destination);
+            echo 'file size (q:40):' . filesize($destination) . "\n";
 
-        Vips::convert($source, $destination, [
-            'quality' => 30
-        ], $bufferLogger);
-        echo 'file size (q:30):' . filesize($destination) . "\n";
+            Vips::convert($source, $destination, [
+                'quality' => 30
+            ], $bufferLogger);
+            echo 'file size (q:30):' . filesize($destination) . "\n";
 
-        $this->assertTrue($fileSizeQ40 > filesize($destination));
+            $this->assertTrue($fileSizeQ40 > filesize($destination));
 
-        Vips::convert($source, $destination, [
-            'quality' => 63
-        ], $bufferLogger);
-        echo 'file size (q:63):' . filesize($destination) . "\n";
+            Vips::convert($source, $destination, [
+                'quality' => 63
+            ], $bufferLogger);
+            echo 'file size (q:63):' . filesize($destination) . "\n";
 
-        Vips::convert($source, $destination, [
-            'quality' => 75
-        ], $bufferLogger);
-        echo 'file size (q:75):' . filesize($destination) . "\n";
+            Vips::convert($source, $destination, [
+                'quality' => 75
+            ], $bufferLogger);
+            echo 'file size (q:75):' . filesize($destination) . "\n";
 
-        Vips::convert($source, $destination, [
-            'quality' => 90
-        ], $bufferLogger);
-        echo 'file size (q:90):' . filesize($destination) . "\n";
+            Vips::convert($source, $destination, [
+                'quality' => 90
+            ], $bufferLogger);
+            echo 'file size (q:90):' . filesize($destination) . "\n";
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
 
     }
 
     public function testConvertAvif2Jpeg()
     {
         $source = self::getImagePath('avif-test.avif');
-        $destination = self::getImagePath('test.png.jpg');
+        $destination = ConverterTestHelper::getTempDestination('jpg');
 
         $bufferLogger = new BufferLogger();
-        Vips::convert($source, $destination, [], $bufferLogger);
-        $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Vips::convert($source, $destination, [], $bufferLogger);
+            $this->assertEquals('image/jpeg', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 

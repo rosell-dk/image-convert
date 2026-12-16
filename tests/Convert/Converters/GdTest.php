@@ -37,14 +37,18 @@ class GdTest extends CompatibleTestCase
     public function testGlobalConvert()
     {
         $source = self::getImagePath('test.png');
-        $destination = self::getImagePath('test.png.avif');
+        $destination = ConverterTestHelper::getTempDestination('avif');
         $bufferLogger = new BufferLogger();
-        $result = ImageConvert::convert($source, $destination, [
-            'converters' => ['cwebp', 'ewww', 'ffmpeg', 'gmagick', 'graphicsmagick', 'imagemagick', 'imagick', 'gd'],
-            'quality' => 20,
-        ], $bufferLogger);
-        //echo $bufferLogger->getText("\n");
-        $this->assertFalse(false);
+        try {
+            $result = ImageConvert::convert($source, $destination, [
+                'converters' => ['cwebp', 'ewww', 'ffmpeg', 'gmagick', 'graphicsmagick', 'imagemagick', 'imagick', 'gd'],
+                'quality' => 20,
+            ], $bufferLogger);
+            //echo $bufferLogger->getText("\n");
+            $this->assertFalse(false);
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
     }
 
     public function testConvertPng2Jpg()
@@ -61,35 +65,43 @@ class GdTest extends CompatibleTestCase
     public function testConvertJpg2PNG()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.png');
+        $destination = ConverterTestHelper::getTempDestination('png');
 
         $bufferLogger = new BufferLogger();
-        Gd::convert($source, $destination, [
-                'compression' => 1,
-                'interlace' => true,
-                'dither' => 1,
-            ],
-            $bufferLogger
-        );
-        $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Gd::convert($source, $destination, [
+                    'compression' => 1,
+                    'interlace' => true,
+                    'dither' => 1,
+                ],
+                $bufferLogger
+            );
+            $this->assertEquals('image/png', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         //echo $bufferLogger->getText("\n");
     }
 
     public function testConvertJpg2Webp()
     {
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.webp');
+        $destination = ConverterTestHelper::getTempDestination('webp');
 
         $bufferLogger = new BufferLogger();
-        Gd::convert($source, $destination, [
-                'quality' => 80,
-                'near-lossless' => 77,
-                'method' => 2,
-                'encoding' => 'lossless'
-            ],
-            $bufferLogger
-        );
-        $this->assertEquals('image/webp', ImageMimeTypeGuesser::detect($destination));
+        try {
+            Gd::convert($source, $destination, [
+                    'quality' => 80,
+                    'near-lossless' => 77,
+                    'method' => 2,
+                    'encoding' => 'lossless'
+                ],
+                $bufferLogger
+            );
+            $this->assertEquals('image/webp', ImageMimeTypeGuesser::detect($destination));
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
+        }
         $log = $bufferLogger->getText("\n");
         //echo $log;
 
@@ -138,7 +150,7 @@ class GdTest extends CompatibleTestCase
         // libdav1d-dev
         echo 'PHP version:' . phpversion();
         $source = self::getImagePath('test.jpg');
-        $destination = self::getImagePath('test.jpg.avif');
+        $destination = ConverterTestHelper::getTempDestination('avif');
 
         $bufferLogger = new BufferLogger();
 
@@ -146,6 +158,8 @@ class GdTest extends CompatibleTestCase
             Gd::convert($source, $destination, [], $bufferLogger);
         } catch (\Exception $e) {
 
+        } finally {
+            ConverterTestHelper::deleteIfExists($destination);
         }
         //Gd::convert($source, $destination, [], $bufferLogger);
         //$this->assertEquals('image/avif', ImageMimeTypeGuesser::detect($destination));

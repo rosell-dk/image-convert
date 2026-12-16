@@ -285,9 +285,10 @@ non-WebP destinations; their `checkConvertability()` is the authoritative capabi
   project requirement is deliberately being raised.
 - Keep `ImageConvert\` namespacing consistent. A common porting mistake is leaving
   `WebPConvert\` imports or class names behind.
-- Do not commit generated conversion outputs. `.gitignore` covers some test outputs;
-  files such as root-level `test.png.jpg`, `test.png.webp`, etc. are historical artifacts,
-  and tests may create additional files under `tests/images/`.
+- Do not commit generated conversion outputs. Converter tests write generated files to
+  `sys_get_temp_dir()` via `ConverterTestHelper::getTempDestination()`, so they no longer
+  overwrite tracked fixtures in `tests/images/`. Root-level `test.png.jpg`, `test.png.webp`,
+  etc. are historical artifacts; leave them alone.
 
 ## Testing notes
 

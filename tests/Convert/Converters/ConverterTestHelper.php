@@ -56,6 +56,20 @@ class ConverterTestHelper
         return self::getImageFolder() . '/' . $image;
     }
 
+    // Generated outputs must never land in tests/images - several files there are
+    // tracked fixtures, and overwriting them dirties the working tree on every run.
+    public static function getTempDestination($extension)
+    {
+        return sys_get_temp_dir() . '/imageconvert-test-' . uniqid('', true) . '.' . $extension;
+    }
+
+    public static function deleteIfExists($path)
+    {
+        if (file_exists($path)) {
+            unlink($path);
+        }
+    }
+
     private static function callConvert($converterClassName, $source, $destination, $converterOptions)
     {
         return call_user_func(

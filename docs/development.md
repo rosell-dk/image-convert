@@ -32,9 +32,13 @@ Individual test files can be executed like this:
 composer phpunit tests/Convert/Converters/EwwwTest.php
 ```
 
+Generated conversion outputs are written to `sys_get_temp_dir()` via
+`ConverterTestHelper::getTempDestination()`, so running the tests does not modify tracked
+fixtures in `tests/images/`.
+
 
 ## Coding styles
-WebPConvert complies with the [PSR-2](https://www.php-fig.org/psr/psr-2/) coding standard.
+ImageConvert complies with the [PSR-2](https://www.php-fig.org/psr/psr-2/) coding standard.
 
 To validate coding style of all files, do this:
 ```

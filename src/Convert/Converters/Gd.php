@@ -555,7 +555,7 @@ class Gd extends AbstractConverter
                     // Beware: This call can throw FATAL on windows (cannot be catched)
                     // This for example happens on palette images
                     if ($useLosslessWebp) {
-                        $q = IMG_WEBP_LOSSLESS;
+                        $q = constant('IMG_WEBP_LOSSLESS');
                     }
                     $success = imagewebp($image, null, $q);
                     break;

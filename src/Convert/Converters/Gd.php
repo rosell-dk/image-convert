@@ -502,6 +502,15 @@ class Gd extends AbstractConverter
         //    Do NOT call $this->logLn
         // --------------------------------- (start of danger zone)
 
+        $options = $this->getOptions();
+        $useLosslessWebp = ($this->destinationType == 'webp') && ($options['encoding'] == 'lossless');
+        if ($useLosslessWebp && !$this->supportsLossless()) {
+            throw new ConversionFailedException(
+                'Gd cannot encode lossless WebP on this system (IMG_WEBP_LOSSLESS is not available). ' .
+                'Lossless WebP encoding requires PHP 8.1+ and a GD build with libwebp lossless support.'
+            );
+        }
+
         $addedZeroPadding = false;
         set_error_handler(array($this, "errorHandlerWhileConverting"));
 
@@ -545,8 +554,7 @@ class Gd extends AbstractConverter
                 case 'webp':
                     // Beware: This call can throw FATAL on windows (cannot be catched)
                     // This for example happens on palette images
-                    $options = $this->getOptions();
-                    if (($options['encoding'] == 'lossless') && defined('IMG_WEBP_LOSSLESS')) {
+                    if ($useLosslessWebp) {
                         $q = IMG_WEBP_LOSSLESS;
                     }
                     $success = imagewebp($image, null, $q);

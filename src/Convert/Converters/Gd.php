@@ -496,11 +496,6 @@ class Gd extends AbstractConverter
      */
     protected function tryConverting($image)
     {
-        // Danger zone!
-        //    Using output buffering to generate image.
-        //    In this zone, Do NOT do anything that might produce unwanted output
-        //    Do NOT call $this->logLn
-        // --------------------------------- (start of danger zone)
 
         $options = $this->getOptions();
         $useLosslessWebp = ($this->destinationType == 'webp') && ($options['encoding'] == 'lossless');
@@ -516,6 +511,12 @@ class Gd extends AbstractConverter
 
         // This line may trigger log, so we need to do it BEFORE ob_start() !
         $q = $this->getCalculatedQuality();
+
+        // Danger zone!
+        //    Using output buffering to generate image.
+        //    In this zone, Do NOT do anything that might produce unwanted output
+        //    Do NOT call $this->logLn
+        // --------------------------------- (start of danger zone)
 
         ob_start();
 
@@ -552,11 +553,11 @@ class Gd extends AbstractConverter
                     $success = imageavif($image, null, $quality, $speed);
                     break;
                 case 'webp':
-                    // Beware: This call can throw FATAL on windows (cannot be catched)
-                    // This for example happens on palette images
                     if ($useLosslessWebp) {
                         $q = constant('IMG_WEBP_LOSSLESS');
                     }
+                    // Beware: imagewebp call can throw FATAL on windows (cannot be catched)
+                    // This for example happens on palette images
                     $success = imagewebp($image, null, $q);
                     break;
             }

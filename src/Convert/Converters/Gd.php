@@ -7,6 +7,7 @@ use ImageConvert\Convert\Converters\ConverterTraits\EncodingAutoTrait;
 use ImageConvert\Convert\Exceptions\ConversionFailed\ConverterNotOperational\SystemRequirementsNotMetException;
 use ImageConvert\Convert\Exceptions\ConversionFailed\InvalidInputException;
 use ImageConvert\Convert\Exceptions\ConversionFailedException;
+use ImageConvert\Convert\Helpers\ItxtWarning;
 
 /**
  * Convert images to webp using gd extension.
@@ -306,7 +307,9 @@ class Gd extends AbstractConverter
 
             // The iTXt warning is however known to be harmless, so we tell that too
             // (ported from webp-convert: https://github.com/rosell-dk/webp-convert/issues/344).
-            $this->explainItxtWarningIfAny($this->errorMessageWhileLoading);
+            if (ItxtWarning::isHarmless($this->errorMessageWhileLoading)) {
+                $this->logLn(ItxtWarning::getHarmlessExplanation());
+            }
         }
 
         return $image;

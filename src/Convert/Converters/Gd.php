@@ -503,10 +503,20 @@ class Gd extends AbstractConverter
         $options = $this->getOptions();
         $useLosslessWebp = ($this->destinationType == 'webp') && ($options['encoding'] == 'lossless');
         if ($useLosslessWebp && !$this->supportsLossless()) {
-            throw new ConversionFailedException(
-                'Gd cannot encode lossless WebP on this system (IMG_WEBP_LOSSLESS is not available). ' .
-                'Lossless WebP encoding requires PHP 8.1+ and a GD build with libwebp lossless support.'
-            );
+            $msg = 'Gd cannot encode lossless WebP on this system (IMG_WEBP_LOSSLESS is not available). ' .
+                'Lossless WebP encoding requires PHP 8.1+ and a GD build with libwebp lossless support.';
+            if (!empty($options['allow-lossy-fallback'])) {
+                $this->logLn(
+                    'Warning: ' . $msg . ' Falling back to lossy encoding. ' .
+                    'If you would prefer a fail instead, use set allow-lossy-fallback to false'
+                );
+                $useLosslessWebp = false;
+            } else {
+                throw new ConversionFailedException(
+                    $msg . '. If you would prefer falling back to lossy instead, ' .
+                    'set the allow-lossy-fallback to true'
+                );
+            }
         }
 
         $addedZeroPadding = false;
